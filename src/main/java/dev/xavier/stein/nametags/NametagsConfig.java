@@ -1,0 +1,107 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright (c) 2026 Breno Xavier
+ */
+
+package dev.xavier.stein.nametags;
+
+import dev.xavier.stein.loader.api.NameLabels;
+import dev.xavier.stein.loader.api.Option;
+
+/**
+ * Nametags' settings, {@code config/steinnametags.json}. The field names are the file's keys: they
+ * never change (a new option is a new field). Every default is the game's own look.
+ */
+final class NametagsConfig {
+
+    /** The game's label background, 25% black. */
+    static final int VANILLA_OPACITY = 25;
+
+    /** One label pixel in blocks (the game's label scale): the height slider's unit. */
+    static final float PIXEL_BLOCKS = 0.02666667F;
+
+    static final int MAX_OFFSET = 20;
+
+    /** The whole mod: off, the labels are the game's. */
+    boolean enabled = true;
+
+    /** A background behind the text. */
+    boolean background = true;
+
+    /** The background's color: a game color code (0-9, a-f), black as the game. */
+    String backgroundColor = "0";
+
+    /** The background's opacity in percent. */
+    int backgroundOpacity = VANILLA_OPACITY;
+
+    /** Rounded corners, radius in label pixels (0 = square). */
+    int cornerRadius = 0;
+
+    /** Extra room around the text, in label pixels. */
+    int paddingX = 0;
+
+    int paddingY = 0;
+
+    /** The game's drop shadow under the text. */
+    boolean textShadow = false;
+
+    /**
+     * The text's color where no formatting code gives one: a game color code, white as the game.
+     */
+    String textColor = "f";
+
+    /** Leaves the formatting codes out: the whole name in {@link #textColor} (ranks ignored). */
+    boolean overrideTextColor = false;
+
+    /** The label's size in percent of the game's. */
+    int scale = 100;
+
+    /** Height above the game's, in label pixels (negative goes down). */
+    int heightOffset = 0;
+
+    /** Your own name above your head in third person. */
+    boolean showOwn = false;
+
+    /** Repairs what a hand-edited file may leave. */
+    void normalize() {
+        if (!validCode(backgroundColor)) {
+            backgroundColor = "0";
+        }
+        if (!validCode(textColor)) {
+            textColor = "f";
+        }
+        backgroundOpacity = clamp(backgroundOpacity, 0, 100);
+        cornerRadius = clamp(cornerRadius, 0, NameLabels.Style.MAX_CORNER_RADIUS);
+        paddingX = clamp(paddingX, 0, NameLabels.Style.MAX_PADDING);
+        paddingY = clamp(paddingY, 0, NameLabels.Style.MAX_PADDING);
+        scale = clamp(scale, 50, 200);
+        heightOffset = clamp(heightOffset, -MAX_OFFSET, MAX_OFFSET);
+    }
+
+    private static boolean validCode(String code) {
+        return code != null
+                && code.length() == 1
+                && Option.CODES.indexOf(Character.toLowerCase(code.charAt(0))) >= 0;
+    }
+
+    private static int clamp(int v, int min, int max) {
+        return Math.max(min, Math.min(max, v));
+    }
+
+    /** The label look these settings ask for. */
+    NameLabels.Style style() {
+        int alpha = (int) (backgroundOpacity / 100F * 255F);
+        int bg = alpha << 24 | Option.rgb(backgroundColor) & 0xFFFFFF;
+        return NameLabels.Style.VANILLA
+                .withBackground(background, bg)
+                .withCornerRadius(cornerRadius)
+                .withPadding(paddingX, paddingY)
+                .withShadow(textShadow)
+                .withTextColor(Option.rgb(textColor), overrideTextColor)
+                .withScale(scale / 100F)
+                .withHeightOffset(heightOffset * PIXEL_BLOCKS);
+    }
+}

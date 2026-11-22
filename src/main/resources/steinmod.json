@@ -1,0 +1,10 @@
+{
+  "id": "steinnametags",
+  "name": "Nametags",
+  "version": "0.1.0",
+  "author": "X4vieer",
+  "description": "The look of the names above heads: background color and opacity or none, rounded corners, padding, text shadow and color, size and height, and your own name in third person. Only the look: who shows a name is still the game's rule.",
+  "entry": "dev.xavier.stein.nametags.SteinNametags",
+  "loader": "0.1.36",
+  "source": "https://github.com/Stein-Project/nametags/releases/latest/download/steinmods.json"
+}
