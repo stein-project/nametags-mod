@@ -29,22 +29,25 @@ import dev.xavier.stein.loader.api.event.GameStarted;
  */
 public final class SteinNametags implements SteinMod {
 
-    static final String MOD_ID = "steinnametags";
+    public static final String MOD_ID = "steinnametags";
 
     private final ModContext ctx = ModContext.of(this);
 
     private ModConfig<NametagsConfig> config;
 
-    /** A server turned the mod off: the labels are the game's until it is back. */
-    private boolean suspended;
-
     /** The style every label gets while the mod is on (read once per label per frame). */
     private static volatile NameLabelStyle style = NameLabelStyle.VANILLA;
 
-    /** Whether the player's own label shows in third person (read by {@code OwnLabelMixin}). */
+    /**
+     * Whether the player's own label shows in third person (read by {@code OwnLabelMixin}, which
+     * also asks whether the mod is on: a mixin does not stop with the mod).
+     */
     public static volatile boolean showOwn;
 
-    /** The label provider while the mod is on, or null (the game's look, nothing asked). */
+    /**
+     * The label provider while the option is on, or null (the game's look, nothing asked). While a
+     * server or the player has the mod off, the Loader stops it by itself.
+     */
     private Registration decor;
 
     NametagsConfig config() {
@@ -71,7 +74,7 @@ public final class SteinNametags implements SteinMod {
     /** The settings onto the labels; the game's look when off. */
     private void apply() {
         NametagsConfig c = config();
-        boolean on = c.enabled && !suspended;
+        boolean on = c.enabled;
         if (on) {
             style = c.style();
             if (decor == null) {
@@ -82,18 +85,6 @@ public final class SteinNametags implements SteinMod {
             decor = null;
         }
         showOwn = on && c.showOwn;
-    }
-
-    @Override
-    public void onSuspend() {
-        suspended = true;
-        apply();
-    }
-
-    @Override
-    public void onResume() {
-        suspended = false;
-        apply();
     }
 
     @Override

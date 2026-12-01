@@ -10,6 +10,7 @@ package dev.xavier.stein.nametags.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 
+import dev.xavier.stein.loader.api.Mods;
 import dev.xavier.stein.nametags.SteinNametags;
 
 import net.minecraft.client.Minecraft;
@@ -36,7 +37,11 @@ abstract class OwnLabelMixin {
             method = "canRenderName(Lnet/minecraft/entity/EntityLivingBase;)Z",
             at = @At("RETURN"))
     private boolean steinnametags$own(boolean shown, EntityLivingBase entity) {
-        return shown || SteinNametags.showOwn && steinnametags$ownShown(entity);
+        // the mod being on is asked last: only for the player's own entity, once a frame
+        return shown
+                || SteinNametags.showOwn
+                        && steinnametags$ownShown(entity)
+                        && Mods.isActive(SteinNametags.MOD_ID);
     }
 
     /** The player's own entity, seen from outside, where the game would show a label. */
