@@ -12,8 +12,9 @@ A [Stein Loader](https://github.com/Stein-Project) mod for Minecraft 1.8.9: the 
 Only the look changes. Who shows a name is still the game's rule: sneaking players, invisible ones, the team's name
 tag setting, F1, riding and the distance (64 blocks, 32 sneaking). Every option starts at the game's look.
 
-The labels are drawn by the Stein renderer (Vulkan and OpenGL, and the fixed-function fallback) through the Loader's
-`NameLabels` API, with the same caching as the game's look.
+The labels are drawn by the Stein renderer (Vulkan and OpenGL) from the Loader API's label description
+(`NameLabelDecor` with one `NameLabelStyle`), with the same caching as the game's look; your own label is a small mixin
+on the game's "show this label?" rule.
 
 ## Download
 

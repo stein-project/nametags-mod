@@ -9,9 +9,9 @@
 package dev.xavier.stein.nametags;
 
 import dev.xavier.stein.loader.api.Lang;
-import dev.xavier.stein.loader.api.NameLabels;
 import dev.xavier.stein.loader.api.Option;
 import dev.xavier.stein.loader.api.Page;
+import dev.xavier.stein.loader.api.draw.NameLabelStyle;
 
 /**
  * Nametags' page in the Panel: the background, the text, the size and height, and your own name.
@@ -130,7 +130,7 @@ final class NametagsPage {
                 Option.slider(
                         INDENT + Lang.tr("steinnametags.cornerRadius"),
                         0,
-                        NameLabels.Style.MAX_CORNER_RADIUS,
+                        NameLabelStyle.MAX_CORNER_RADIUS,
                         1,
                         () -> c.cornerRadius,
                         v -> {
@@ -142,7 +142,7 @@ final class NametagsPage {
                 Option.slider(
                         INDENT + Lang.tr("steinnametags.paddingX"),
                         0,
-                        NameLabels.Style.MAX_PADDING,
+                        NameLabelStyle.MAX_PADDING,
                         1,
                         () -> c.paddingX,
                         v -> {
@@ -154,7 +154,7 @@ final class NametagsPage {
                 Option.slider(
                         INDENT + Lang.tr("steinnametags.paddingY"),
                         0,
-                        NameLabels.Style.MAX_PADDING,
+                        NameLabelStyle.MAX_PADDING,
                         1,
                         () -> c.paddingY,
                         v -> {

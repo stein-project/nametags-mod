@@ -8,8 +8,8 @@
 
 package dev.xavier.stein.nametags;
 
-import dev.xavier.stein.loader.api.NameLabels;
-import dev.xavier.stein.loader.api.Option;
+import dev.xavier.stein.loader.api.draw.NameLabelStyle;
+import dev.xavier.stein.loader.api.helpers.Colors;
 
 /**
  * Nametags' settings, {@code config/steinnametags.json}. The field names are the file's keys: they
@@ -74,9 +74,9 @@ final class NametagsConfig {
             textColor = "f";
         }
         backgroundOpacity = clamp(backgroundOpacity, 0, 100);
-        cornerRadius = clamp(cornerRadius, 0, NameLabels.Style.MAX_CORNER_RADIUS);
-        paddingX = clamp(paddingX, 0, NameLabels.Style.MAX_PADDING);
-        paddingY = clamp(paddingY, 0, NameLabels.Style.MAX_PADDING);
+        cornerRadius = clamp(cornerRadius, 0, NameLabelStyle.MAX_CORNER_RADIUS);
+        paddingX = clamp(paddingX, 0, NameLabelStyle.MAX_PADDING);
+        paddingY = clamp(paddingY, 0, NameLabelStyle.MAX_PADDING);
         scale = clamp(scale, 50, 200);
         heightOffset = clamp(heightOffset, -MAX_OFFSET, MAX_OFFSET);
     }
@@ -84,7 +84,7 @@ final class NametagsConfig {
     private static boolean validCode(String code) {
         return code != null
                 && code.length() == 1
-                && Option.CODES.indexOf(Character.toLowerCase(code.charAt(0))) >= 0;
+                && Colors.CODES.indexOf(Character.toLowerCase(code.charAt(0))) >= 0;
     }
 
     private static int clamp(int v, int min, int max) {
@@ -92,15 +92,15 @@ final class NametagsConfig {
     }
 
     /** The label look these settings ask for. */
-    NameLabels.Style style() {
+    NameLabelStyle style() {
         int alpha = (int) (backgroundOpacity / 100F * 255F);
-        int bg = alpha << 24 | Option.rgb(backgroundColor) & 0xFFFFFF;
-        return NameLabels.Style.VANILLA
+        int bg = alpha << 24 | Colors.rgb(backgroundColor) & 0xFFFFFF;
+        return NameLabelStyle.VANILLA
                 .withBackground(background, bg)
                 .withCornerRadius(cornerRadius)
                 .withPadding(paddingX, paddingY)
                 .withShadow(textShadow)
-                .withTextColor(Option.rgb(textColor), overrideTextColor)
+                .withTextColor(Colors.rgb(textColor), overrideTextColor)
                 .withScale(scale / 100F)
                 .withHeightOffset(heightOffset * PIXEL_BLOCKS);
     }
