@@ -13,7 +13,9 @@ import dev.xavier.stein.loader.api.helpers.Colors;
 
 /**
  * Nametags' settings, {@code config/steinnametags.json}. The field names are the file's keys: they
- * never change (a new option is a new field). Every default is the game's own look.
+ * never change (a new option is a new field). The defaults are close to the game's own look, with a
+ * few changes the owner chose: your own name shown in third person, 1 px rounded corners and a 1 px
+ * margin around the text. A changed default reaches only new files: a value already saved stays.
  */
 final class NametagsConfig {
 
@@ -24,6 +26,12 @@ final class NametagsConfig {
     static final float PIXEL_BLOCKS = 0.02666667F;
 
     static final int MAX_OFFSET = 20;
+
+    /** The roundest corners offered, in label pixels. */
+    static final int MAX_CORNER = 3;
+
+    /** The widest margin around the text offered, in label pixels. */
+    static final int MAX_MARGIN = 1;
 
     /** The whole mod: off, the labels are the game's. */
     boolean enabled = true;
@@ -37,13 +45,14 @@ final class NametagsConfig {
     /** The background's opacity in percent. */
     int backgroundOpacity = VANILLA_OPACITY;
 
-    /** Rounded corners, radius in label pixels (0 = square). */
-    int cornerRadius = 0;
+    /** Rounded corners, radius in label pixels (0 = square, up to {@link #MAX_CORNER}). */
+    int cornerRadius = 1;
 
-    /** Extra room around the text, in label pixels. */
-    int paddingX = 0;
+    /** Room at the text's sides, in label pixels (up to {@link #MAX_MARGIN}). */
+    int paddingX = 1;
 
-    int paddingY = 0;
+    /** Room above and below the text, in label pixels (up to {@link #MAX_MARGIN}). */
+    int paddingY = 1;
 
     /** The game's drop shadow under the text. */
     boolean textShadow = false;
@@ -62,8 +71,22 @@ final class NametagsConfig {
     /** Height above the game's, in label pixels (negative goes down). */
     int heightOffset = 0;
 
-    /** Your own name above your head in third person. */
-    boolean showOwn = false;
+    /** Your own name above your head in third person (on: the owner's choice, not the game's). */
+    boolean showOwn = true;
+
+    /** Leaves out the text the scoreboard team puts before the name (a rank, a clan tag). */
+    boolean removePrefix = false;
+
+    /** Leaves out the text the scoreboard team puts after the name. */
+    boolean removeSuffix = false;
+
+    /** Leaves out symbols and icons (stars, swords, emoji), keeping letters, numbers and spaces. */
+    boolean removeSymbols = false;
+
+    /** Does the label's text change (not only its look)? */
+    boolean changesText() {
+        return removePrefix || removeSuffix || removeSymbols;
+    }
 
     /** Repairs what a hand-edited file may leave. */
     void normalize() {
@@ -74,9 +97,10 @@ final class NametagsConfig {
             textColor = "f";
         }
         backgroundOpacity = clamp(backgroundOpacity, 0, 100);
-        cornerRadius = clamp(cornerRadius, 0, NameLabelStyle.MAX_CORNER_RADIUS);
-        paddingX = clamp(paddingX, 0, NameLabelStyle.MAX_PADDING);
-        paddingY = clamp(paddingY, 0, NameLabelStyle.MAX_PADDING);
+        // the limits went down (corners 6 -> 3, margins 8 -> 1): an older file's value comes down
+        cornerRadius = clamp(cornerRadius, 0, MAX_CORNER);
+        paddingX = clamp(paddingX, 0, MAX_MARGIN);
+        paddingY = clamp(paddingY, 0, MAX_MARGIN);
         scale = clamp(scale, 50, 200);
         heightOffset = clamp(heightOffset, -MAX_OFFSET, MAX_OFFSET);
     }

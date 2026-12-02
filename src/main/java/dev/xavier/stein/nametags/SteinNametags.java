@@ -17,15 +17,18 @@ import dev.xavier.stein.loader.api.draw.NameLabelStyle;
 import dev.xavier.stein.loader.api.draw.Registration;
 import dev.xavier.stein.loader.api.event.Events;
 import dev.xavier.stein.loader.api.event.GameStarted;
+import dev.xavier.stein.loader.api.event.NameLabelText;
+import dev.xavier.stein.loader.api.event.Subscription;
 
 /**
  * Nametags: the look of the names above heads, through the Loader's {@link NameLabelDecor}.
  *
  * <p>The mod only turns its settings into a label style; the Stein renderer draws the labels
- * (Vulkan and OpenGL, with the same caches as the game's look), and who gets a label is still the
- * game's rule (plus the player's own label in third person, {@code mixin.OwnLabelMixin}). The style
- * is built when the game starts and on every change of an option, never per frame or per tick: the
- * provider hands the same object to every label.
+ * (Vulkan and OpenGL, with the same caches as the game's look); the text loses the team's prefix,
+ * suffix or symbols only when asked ({@link LabelText}). Who gets a label is still the game's rule
+ * (plus the player's own label in third person, {@code mixin.OwnLabelMixin}). The style is built
+ * when the game starts and on every change of an option, never per frame or per tick: the provider
+ * hands the same object to every label.
  */
 public final class SteinNametags implements SteinMod {
 
@@ -49,6 +52,11 @@ public final class SteinNametags implements SteinMod {
      * server or the player has the mod off, the Loader stops it by itself.
      */
     private Registration decor;
+
+    /** The label text changes (prefix, suffix, symbols), and their listener while one is on. */
+    private final LabelText text = new LabelText();
+
+    private Subscription textListener;
 
     NametagsConfig config() {
         return config.get();
@@ -83,6 +91,14 @@ public final class SteinNametags implements SteinMod {
         } else if (decor != null) {
             decor.remove();
             decor = null;
+        }
+        text.set(c);
+        boolean changes = on && c.changesText();
+        if (changes && textListener == null) {
+            textListener = Events.on(NameLabelText.class, text::apply);
+        } else if (!changes && textListener != null) {
+            textListener.remove(); // no listener: the labels cost nothing extra
+            textListener = null;
         }
         showOwn = on && c.showOwn;
     }
