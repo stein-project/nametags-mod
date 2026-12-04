@@ -11,14 +11,13 @@ package dev.xavier.stein.nametags;
 import dev.xavier.stein.loader.api.event.NameLabelText;
 
 import net.minecraft.client.gui.FontRenderer;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.scoreboard.ScorePlayerTeam;
-import net.minecraft.scoreboard.Team;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.IChatComponent;
 
 import java.util.HashMap;
+import java.util.Objects;
 
 /**
  * The label's text without the team's prefix or suffix and without symbols, as the options ask.
@@ -36,7 +35,20 @@ final class LabelText {
     /** Marks a text that needs no change. */
     private static final IChatComponent NONE = new ChatComponentText("");
 
-    private final HashMap<String, IChatComponent> done = new HashMap<>();
+    /** A text worked out: for which team prefix and suffix (null: no team), and the result. */
+    private static final class Done {
+        final String before;
+        final String after;
+        final IChatComponent out;
+
+        Done(String before, String after, IChatComponent out) {
+            this.before = before;
+            this.after = after;
+            this.out = out;
+        }
+    }
+
+    private final HashMap<String, Done> done = new HashMap<>();
 
     private boolean prefix;
     private boolean suffix;
@@ -62,33 +74,38 @@ final class LabelText {
         if (text == null || text.isEmpty()) {
             return;
         }
-        IChatComponent out = done.get(text);
-        if (out == null) {
-            String changed = change(e.entity(), text);
-            out = changed.equals(text) ? name : new ChatComponentText(changed);
+        // the same text on an armor stand and on a ranked player differs: the team is in the key
+        ScorePlayerTeam team =
+                (prefix || suffix)
+                                && e.entity() instanceof EntityPlayer p
+                                && p.getTeam() instanceof ScorePlayerTeam t
+                        ? t
+                        : null;
+        String before = team == null ? null : team.getColorPrefix();
+        String after = team == null ? null : team.getColorSuffix();
+        Done d = done.get(text);
+        if (d == null || !Objects.equals(d.before, before) || !Objects.equals(d.after, after)) {
+            String changed = change(text, before, after);
+            IChatComponent out = changed.equals(text) ? NONE : new ChatComponentText(changed);
             if (done.size() >= KEEP) {
                 done.clear();
             }
             // the game's own component is new every frame: only a changed one is kept
-            done.put(text, out == name ? NONE : out);
+            d = new Done(before, after, out);
+            done.put(text, d);
         }
-        if (out != NONE) {
-            e.name(out);
+        if (d.out != NONE) {
+            e.name(d.out);
         }
     }
 
-    private String change(Entity entity, String text) {
-        Team team = entity instanceof EntityPlayer p ? p.getTeam() : null;
-        if (team instanceof ScorePlayerTeam t) {
-            String before = t.getColorPrefix();
-            if (prefix && !before.isEmpty() && text.startsWith(before)) {
-                // the colors the prefix leaves on still color the nick
-                text = FontRenderer.getFormatFromString(before) + text.substring(before.length());
-            }
-            String after = t.getColorSuffix();
-            if (suffix && !after.isEmpty() && text.endsWith(after)) {
-                text = text.substring(0, text.length() - after.length());
-            }
+    private String change(String text, String before, String after) {
+        if (prefix && before != null && !before.isEmpty() && text.startsWith(before)) {
+            // the colors the prefix leaves on still color the nick
+            text = FontRenderer.getFormatFromString(before) + text.substring(before.length());
+        }
+        if (suffix && after != null && !after.isEmpty() && text.endsWith(after)) {
+            text = text.substring(0, text.length() - after.length());
         }
         return symbols ? Symbols.strip(text) : text;
     }
