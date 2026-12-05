@@ -45,7 +45,7 @@ jobs:
     env:
       # --- what changes from mod to mod ---
       INDEX_ID: nametags
-      INDEX_DESCRIPTION: O visual dos nomes acima das cabeças: fundo, cantos arredondados, sombra, cor, tamanho e altura.
+      INDEX_DESCRIPTION: "O visual dos nomes acima das cabeças: fundo, cantos arredondados, sombra, cor, tamanho e altura."
       # An open mod is released in its own repository.
       RELEASE_REPO: ${{ github.repository }}
       # ---
